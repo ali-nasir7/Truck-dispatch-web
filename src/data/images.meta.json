@@ -1,0 +1,205 @@
+{
+  "hero-dusk": {
+    "width": 2600,
+    "height": 1733,
+    "ratio": 1.5003,
+    "color": "#696967",
+    "widths": [
+      640,
+      1024,
+      1600,
+      2400
+    ]
+  },
+  "sunset-highway": {
+    "width": 2600,
+    "height": 3476,
+    "ratio": 0.748,
+    "color": "#75502b",
+    "widths": [
+      640,
+      1024,
+      1600,
+      2400
+    ]
+  },
+  "dry-van": {
+    "width": 2600,
+    "height": 1733,
+    "ratio": 1.5003,
+    "color": "#7a9ea8",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "desert-run": {
+    "width": 2600,
+    "height": 1733,
+    "ratio": 1.5003,
+    "color": "#a7aea9",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "flatbed": {
+    "width": 2600,
+    "height": 1813,
+    "ratio": 1.4341,
+    "color": "#292623",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "power-only": {
+    "width": 2600,
+    "height": 1198,
+    "ratio": 2.1703,
+    "color": "#bcbdbf",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "reefer": {
+    "width": 2600,
+    "height": 1837,
+    "ratio": 1.4154,
+    "color": "#486d75",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "hotshot": {
+    "width": 2600,
+    "height": 1950,
+    "ratio": 1.3333,
+    "color": "#a88d7a",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "docks": {
+    "width": 2600,
+    "height": 1733,
+    "ratio": 1.5003,
+    "color": "#96938c",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "fleet": {
+    "width": 2600,
+    "height": 1462,
+    "ratio": 1.7784,
+    "color": "#666c7f",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "fog": {
+    "width": 2600,
+    "height": 3900,
+    "ratio": 0.6667,
+    "color": "#63736b",
+    "widths": [
+      640,
+      1024,
+      1600
+    ]
+  },
+  "night-interchange": {
+    "width": 2600,
+    "height": 1733,
+    "ratio": 1.5003,
+    "color": "#422c2a",
+    "widths": [
+      640,
+      1024,
+      1600,
+      2400
+    ]
+  },
+  "dusk-lot": {
+    "width": 2600,
+    "height": 1350,
+    "ratio": 1.9259,
+    "color": "#9d9689",
+    "widths": [
+      640,
+      1024,
+      1600,
+      2400
+    ]
+  },
+  "driver-cab": {
+    "width": 2600,
+    "height": 1734,
+    "ratio": 1.4994,
+    "color": "#253940",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "route-planning": {
+    "width": 2600,
+    "height": 1733,
+    "ratio": 1.5003,
+    "color": "#bb9c94",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "trailer-sunset": {
+    "width": 2600,
+    "height": 3898,
+    "ratio": 0.667,
+    "color": "#65676a",
+    "widths": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "mono-highway": {
+    "width": 2600,
+    "height": 1734,
+    "ratio": 1.4994,
+    "color": "#4c4c4c",
+    "widths": [
+      640,
+      1024,
+      1600,
+      2400
+    ]
+  }
+}

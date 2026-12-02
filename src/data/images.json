@@ -1,0 +1,208 @@
+{
+  "_comment": "Photography sourced from Unsplash (unsplash.com/license: free commercial use, no attribution required). 'source' is the Unsplash photo page slug. Run `npm run images` after editing.",
+  "images": {
+    "hero-dusk": {
+      "cdn": "photo-1592805144716-feeccccef5ac",
+      "source": "ucuOscdCaO4",
+      "alt": "Semi-truck with headlights on, rolling down a two-lane highway at dusk, framed in a side mirror",
+      "position": "62% 50%",
+      "widths": [
+        640,
+        1024,
+        1600,
+        2400
+      ]
+    },
+    "sunset-highway": {
+      "cdn": "photo-1633521248898-19cbbf9ead88",
+      "source": "0A_XOIocfrE",
+      "alt": "Tractor-trailers moving along an interstate under a burning orange sunset",
+      "position": "50% 60%",
+      "widths": [
+        640,
+        1024,
+        1600,
+        2400
+      ]
+    },
+    "dry-van": {
+      "cdn": "photo-1720811559395-3ed8d1b16649",
+      "source": "H2UzCyX32p4",
+      "alt": "Red semi-truck pulling a 53-foot dry van trailer down an open highway",
+      "position": "40% 62%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "desert-run": {
+      "cdn": "photo-1720811559337-c59b75acc4de",
+      "source": "Rhwj3CPwc6o",
+      "alt": "Blue conventional semi-truck hauling a van trailer through open desert country",
+      "position": "45% 60%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "flatbed": {
+      "cdn": "photo-1710331872206-7d9e5aa2bf42",
+      "source": "S9KZmxx3OJE",
+      "alt": "Chrome-grilled conventional semi-truck coupled to a flatbed trailer",
+      "position": "50% 55%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "power-only": {
+      "cdn": "photo-1709687854484-1a82157d3391",
+      "source": "zPIYZA-vf18",
+      "alt": "Red semi-truck tractor pulling an empty lowboy trailer through an intersection",
+      "position": "60% 60%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "reefer": {
+      "cdn": "photo-1711942179703-fce59b6afac6",
+      "source": "OtbeW0R6RFo",
+      "alt": "White semi-truck with a refrigerated reefer trailer parked under a bright blue sky",
+      "position": "55% 60%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "hotshot": {
+      "cdn": "photo-1698998882426-39a6609ab10a",
+      "source": "jEPQKAijobQ",
+      "alt": "Pickup truck hitched to a flat utility trailer at golden hour",
+      "position": "50% 55%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "docks": {
+      "cdn": "photo-1720811559371-7b0ebd219127",
+      "source": "fP4OG67TVes",
+      "alt": "Trailers backed into loading dock doors at a distribution warehouse",
+      "position": "50% 50%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "fleet": {
+      "cdn": "photo-1741495515999-0567609a236e",
+      "source": "kuDtwayYiSA",
+      "alt": "A row of semi-truck tractors parked side by side at a truck lot",
+      "position": "40% 55%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "fog": {
+      "cdn": "photo-1635061284178-76be4e6c2265",
+      "source": "xs6REMesaN0",
+      "alt": "Semi-truck disappearing into thick fog on a highway",
+      "position": "50% 55%",
+      "widths": [
+        640,
+        1024,
+        1600
+      ]
+    },
+    "night-interchange": {
+      "cdn": "photo-1771335125869-032a6c257866",
+      "source": "CS_6Zg_yikY",
+      "alt": "Aerial view of a highway interchange at night, traced with streaks of traffic light",
+      "position": "50% 50%",
+      "widths": [
+        640,
+        1024,
+        1600,
+        2400
+      ]
+    },
+    "dusk-lot": {
+      "cdn": "photo-1592838064575-70ed626d3a0e",
+      "source": null,
+      "alt": "Dark semi-truck with a dry van trailer standing on an empty lot at dusk",
+      "position": "55% 62%",
+      "widths": [
+        640,
+        1024,
+        1600,
+        2400
+      ]
+    },
+    "driver-cab": {
+      "cdn": "photo-1600320254374-ce2d293c324e",
+      "source": null,
+      "alt": "Driver at the wheel with a phone mounted on the dashboard",
+      "position": "40% 50%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "route-planning": {
+      "cdn": "photo-1619468129361-605ebea04b44",
+      "source": null,
+      "alt": "Hand placing red pins on a road map to plan a route",
+      "position": "50% 45%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "trailer-sunset": {
+      "cdn": "photo-1616432043562-3671ea2e5242",
+      "source": null,
+      "alt": "Close-up of a semi-trailer's long side catching the sunset",
+      "position": "40% 50%",
+      "widths": [
+        480,
+        800,
+        1200,
+        1800
+      ]
+    },
+    "mono-highway": {
+      "cdn": "photo-1473445730015-841f29a9490b",
+      "source": null,
+      "alt": "Black-and-white photo of a semi-truck crossing a mountain highway under heavy clouds",
+      "position": "35% 60%",
+      "widths": [
+        640,
+        1024,
+        1600,
+        2400
+      ]
+    }
+  }
+}
