@@ -77,3 +77,17 @@
 .admin-pill--ok { background: #e4efee; color: #1d4a4f; }
 .admin-pill--warn { background: #fdf1dc; color: #7a4b0c; }
 .admin-pill--error { background: #fde8e4; color: #8c2615; }
+
+/* Brand / logo controls */
+.admin-logo { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 40rem) { .admin-logo { grid-template-columns: 14rem 1fr; } }
+.admin-logo__preview { display: grid; place-items: center; min-height: 6rem; padding: 1rem; border-radius: 6px; background: var(--color-ink); border: 1px solid rgb(36 72 85 / .2); }
+.admin-logo__preview img { max-width: 100%; max-height: 5rem; object-fit: contain; }
+.admin-logo__preview .admin-muted { color: var(--color-teal); }
+.admin-logo__controls { display: grid; gap: .6rem; }
+.admin-logo__controls input[type='file'] { padding: .55rem; background: #fff; border: 1.5px dashed rgb(36 72 85 / .3); border-radius: 4px; font-size: .9rem; }
+.admin-check { display: flex; align-items: center; gap: .55rem; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.admin-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-signal-600); }
+.admin-side__brand .brand-logo__name { font-size: 1.3rem; }
+.admin-side__brand .brand-logo__img { height: 2.2rem; max-width: 9rem; }
+.admin-login__card .brand-logo__name { font-size: 1.6rem; }

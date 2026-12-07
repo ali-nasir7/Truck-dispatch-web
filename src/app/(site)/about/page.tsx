@@ -3,13 +3,15 @@ import { Cta, PageHero, Process, Values } from '@/components/site/Sections';
 import { Icon } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
 import { about, regions, type RegionKey } from '@/content/site';
+import { withName } from '@/lib/brand';
 import { pad2 } from '@/lib/format';
-import { pageMeta } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
 import { getSettings } from '@/lib/settings';
 
-export const metadata = pageMeta({
-  title: 'About Us | J&T Hauling 2 LLC',
-  description: 'J&T Hauling 2 LLC provides transparent, carrier-first truck dispatch for independent motor carriers and fleet operators: lane strategy, driver approval and back-office support.',
+export const generateMetadata = () =>
+  metaFor({
+  title: 'About Us | {{name}}',
+  description: '{{name}} provides transparent, carrier-first truck dispatch for independent motor carriers and fleet operators: lane strategy, driver approval and back-office support.',
   path: '/about',
   image: 'mono-highway',
 });
@@ -20,7 +22,7 @@ export default async function AboutPage() {
     <>
       <PageHero
         image="mono-highway"
-        label="About J&T Hauling 2 LLC"
+        label={`About ${settings.business_name}`}
         title={<>Built around the people <em className="serif">behind the wheel.</em></>}
         lede="Carrier-first truck dispatch for owner-operators and fleets. We find the freight, negotiate the rate and handle the back office, and you keep the final say."
         crumbs={[{ href: '/', label: 'Home' }, { label: 'About' }]}
@@ -32,7 +34,7 @@ export default async function AboutPage() {
             <p className="label label--rust" data-reveal="">Our approach</p>
             <h2 className="display display--lg intro__title" data-reveal="">Your truck. Your rules. <em className="serif">Our hustle.</em></h2>
             <div className="intro__body" data-reveal="">
-              {about.body.map((p) => <p key={p}>{p}</p>)}
+              {about.body.map((p) => <p key={p}>{withName(p, settings.business_name)}</p>)}
             </div>
             <blockquote className="intro__quote" data-reveal=""><p>{about.quote}</p></blockquote>
           </div>

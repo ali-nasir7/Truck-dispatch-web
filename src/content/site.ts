@@ -1,5 +1,6 @@
 /*
- * Site content. Adapted from the primary content reference (dispatch services,
+ * Site content. {{name}} is replaced with the admin-set business name.
+ * Adapted from the primary content reference (dispatch services,
  * equipment classes, onboarding process and FAQs) with company-specific claims,
  * pricing, statistics and sample testimonials removed. Edit here to change copy.
  *
@@ -32,7 +33,7 @@ export const about = {
   title: 'Built around the people behind the wheel.',
   body: [
     'We understand the challenges of running on the American highway. Fuel costs, broker low-balling, deadhead miles and paperwork can turn a profitable truck into an exhausting grind.',
-    'J&T Hauling 2 LLC provides transparent, carrier-first truck dispatch for independent motor carriers and fleet operators. We find the freight, negotiate the rate and handle the back office, and you keep the final say on every load.',
+    '{{name}} provides transparent, carrier-first truck dispatch for independent motor carriers and fleet operators. We find the freight, negotiate the rate and handle the back office, and you keep the final say on every load.',
   ],
   quote: 'Your truck doesn’t roll unless the rate makes sense.',
   pillars: [
@@ -265,7 +266,7 @@ export const faq: Record<string, Faq[]> = {
     { q: 'What about detention, layover and TONU?', a: 'If a shipper or receiver delays you, we document it and pursue the detention, layover and TONU (truck order not used) compensation you are owed from the broker.' },
   ],
   'Pay & pricing': [
-    { q: 'How and when do I get paid for the freight I deliver?', a: 'You are paid directly by the broker or through your factoring company. J&T Hauling 2 LLC never touches your load payments. We send the signed proof of delivery (POD/BOL) and rate confirmation to your factoring company or broker promptly, so paperwork never holds up your payment.', home: true },
+    { q: 'How and when do I get paid for the freight I deliver?', a: 'You are paid directly by the broker or through your factoring company. {{name}} never touches your load payments. We send the signed proof of delivery (POD/BOL) and rate confirmation to your factoring company or broker promptly, so paperwork never holds up your payment.', home: true },
     // CONFIRM: pricing model and percentage with the business owner.
     { q: 'What does dispatch cost?', a: 'Our fee is a percentage of the gross load value and depends on your equipment type and weekly volume. We will explain the fee and put it in writing before you sign anything. Contact us for a quote for your truck.', home: true },
   ],

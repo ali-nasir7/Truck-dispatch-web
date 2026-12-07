@@ -28,6 +28,7 @@ export async function sendMail(opts: {
   text: string;
   replyTo?: { email: string; name: string };
   recipientOverride?: string;
+  fromName?: string;
 }): Promise<MailResult> {
   const s = env.smtp();
   const to = mailRecipient(opts.recipientOverride ?? '');
@@ -48,7 +49,7 @@ export async function sendMail(opts: {
   });
   try {
     await transport.sendMail({
-      from: { name: s.fromName, address: s.from },
+      from: { name: opts.fromName || s.fromName || 'Website', address: s.from },
       to,
       replyTo: opts.replyTo && isEmail(opts.replyTo.email) ? { name: opts.replyTo.name, address: opts.replyTo.email } : undefined,
       subject: opts.subject,
@@ -68,7 +69,7 @@ const esc = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** Email-client-safe HTML + plain-text rendering of a lead. */
-export function renderLead(heading: string, intro: string, rows: [string, string][], siteUrl: string): { html: string; text: string } {
+export function renderLead(business: string, heading: string, intro: string, rows: [string, string][], siteUrl: string): { html: string; text: string } {
   const filled = rows.filter(([, v]) => v !== '');
   const when = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET';
   const htmlRows = filled
@@ -81,11 +82,11 @@ export function renderLead(heading: string, intro: string, rows: [string, string
   const html =
     `<!doctype html><html><body style="margin:0;background:#f6efe3;padding:24px">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:6px;overflow:hidden">` +
-    `<tr><td style="background:#10262E;padding:20px 24px;border-bottom:4px solid #E64833;font:700 18px Arial,sans-serif;color:#FBE9D0;letter-spacing:.04em">J&amp;T HAULING 2 LLC &mdash; ${esc(heading)}</td></tr>` +
+    `<tr><td style="background:#10262E;padding:20px 24px;border-bottom:4px solid #E64833;font:700 18px Arial,sans-serif;color:#FBE9D0;letter-spacing:.04em">${esc(business.toUpperCase())} &mdash; ${esc(heading)}</td></tr>` +
     `<tr><td style="padding:20px 24px 4px;font:15px/1.5 Arial,sans-serif;color:#244855">${esc(intro)}</td></tr>` +
     `<tr><td style="padding:8px 24px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${htmlRows}</table></td></tr>` +
-    `<tr><td style="padding:14px 24px;background:#FBE9D0;font:12px/1.5 Arial,sans-serif;color:#874F41">Sent from ${esc(siteUrl)} on ${esc(when)}. Reply to this email to answer the sender directly. This lead is also saved in your admin panel.</td></tr>` +
+    `<tr><td style="padding:14px 24px;background:#FBE9D0;font:12px/1.5 Arial,sans-serif;color:#874F41">Sent from ${esc(siteUrl)} on ${esc(when)}. Reply to this email to answer the sender directly.</td></tr>` +
     `</table></body></html>`;
-  const text = `J&T Hauling 2 LLC — ${heading}\n\n${intro}\n\n${filled.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nSent from ${siteUrl} on ${when}\n`;
+  const text = `${business} — ${heading}\n\n${intro}\n\n${filled.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nSent from ${siteUrl} on ${when}\n`;
   return { html, text };
 }

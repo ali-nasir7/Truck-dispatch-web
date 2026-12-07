@@ -2,16 +2,19 @@ import { FitBlock } from '@/components/fit/FitBlock';
 import { FaqList } from '@/components/site/Sections';
 import { Picture } from '@/components/ui/Picture';
 import { faq } from '@/content/site';
-import { pageMeta } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
+import { getSettings } from '@/lib/settings';
 
-export const metadata = pageMeta({
-  title: 'Find Your Dispatch Fit | J&T Hauling 2 LLC',
-  description: 'Tell us your equipment, home base, lanes and preferences in a few quick steps, and send your dispatch profile straight to the J&T Hauling 2 LLC dispatch team.',
+export const generateMetadata = () =>
+  metaFor({
+  title: 'Find Your Dispatch Fit | {{name}}',
+  description: 'Tell us your equipment, home base, lanes and preferences in a few quick steps, and send your dispatch profile straight to the {{name}} dispatch team.',
   path: '/dispatch-fit',
   image: 'night-interchange',
 });
 
-export default function DispatchFitPage() {
+export default async function DispatchFitPage() {
+  const settings = await getSettings();
   const items = [...(faq['Dispatch Fit'] ?? []), ...(faq['Getting started']?.slice(0, 2) ?? [])];
   return (
     <>
@@ -36,7 +39,7 @@ export default function DispatchFitPage() {
             <p className="label label--rust">Good to know</p>
             <h2 className="display display--xl">Before <em className="serif">you send.</em></h2>
           </header>
-          <FaqList items={items} />
+          <FaqList items={items} name={settings.business_name} />
         </div>
       </section>
     </>

@@ -1,13 +1,13 @@
-import { Mark } from '@/components/brand/Logo';
+import { LOGO_SRC } from '@/components/brand/Logo';
 import { Effects } from '@/components/site/Effects';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { getSettings, socialLinks } from '@/lib/settings';
 import { SITE_URL } from '@/lib/seo/site';
 
-// Pages are statically rendered and refreshed every 60s; saving in /admin
-// also revalidates immediately (see src/app/admin/actions.ts).
-export const revalidate = 60;
+// Pages are statically rendered. Saving in /admin purges them immediately
+// (see src/app/admin/actions.ts); the hourly refresh is only a safety net.
+export const revalidate = 3600;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
@@ -16,9 +16,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const org: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'J&T Hauling 2 LLC',
+    name: s.business_name,
     url: `${SITE_URL}/`,
-    logo: `${SITE_URL}/assets/brand/icon-512.png`,
+    logo: s.logo_url || `${SITE_URL}${LOGO_SRC}`,
     description: 'Truck dispatch services for owner-operators and fleets.',
   };
   if (s.business_email) org.email = s.business_email;
@@ -32,13 +32,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, '\\u003c') }} />
       <div className="preloader" aria-hidden="true">
         <div className="preloader__inner">
-          <Mark />
+          {/* eslint-disable-next-line @next/next/no-img-element -- static brand logo */}
+          <img className="preloader__logo" src={LOGO_SRC} alt="" />
           <div className="preloader__road"><span /></div>
-          <p className="preloader__label">J&amp;T Hauling 2 LLC</p>
+          <p className="preloader__label">{s.business_name}</p>
         </div>
       </div>
       <a className="skip-link" href="#main">Skip to content</a>
-      <SiteHeader phone={s.business_phone} email={s.business_email} />
+      <SiteHeader phone={s.business_phone} email={s.business_email} name={s.business_name} logoUrl={s.logo_url} showName={s.show_name_with_logo === '1'} />
       <main id="main" tabIndex={-1}>
         {children}
       </main>

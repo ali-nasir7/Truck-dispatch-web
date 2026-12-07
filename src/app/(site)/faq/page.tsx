@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { Cta, FaqList, JsonLd, PageHero, faqJsonLd } from '@/components/site/Sections';
 import { Icon } from '@/components/ui/Icon';
 import { faq, faqFlat } from '@/content/site';
-import { pageMeta } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
 import { getSettings } from '@/lib/settings';
 
-export const metadata = pageMeta({
-  title: 'Truck Dispatch FAQ | J&T Hauling 2 LLC',
+export const generateMetadata = () =>
+  metaFor({
+  title: 'Truck Dispatch FAQ | {{name}}',
   description: 'Answers about getting started, documents, new MC authorities, forced dispatch, rate negotiation, paperwork, detention and how you get paid.',
   path: '/faq',
   image: 'trailer-sunset',
@@ -16,7 +17,7 @@ export default async function FaqPage() {
   const settings = await getSettings();
   return (
     <>
-      <JsonLd data={faqJsonLd(faqFlat)} />
+      <JsonLd data={faqJsonLd(faqFlat, settings.business_name)} />
       <PageHero
         image="trailer-sunset"
         label="FAQ"
@@ -36,7 +37,7 @@ export default async function FaqPage() {
             {Object.entries(faq).map(([group, items]) => (
               <div className="faq-group" key={group}>
                 <h2 className="faq-group__title">{group}</h2>
-                <FaqList items={items} />
+                <FaqList items={items} name={settings.business_name} />
               </div>
             ))}
           </div>

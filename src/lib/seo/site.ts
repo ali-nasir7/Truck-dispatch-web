@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { imageSrc, type ImageKey } from '@/components/ui/Picture';
+import { DEFAULT_NAME } from '@/lib/brand';
 
-export const SITE_NAME = 'J&T Hauling 2 LLC';
+export const SITE_NAME = DEFAULT_NAME;
 export const SITE_URL = (process.env.SITE_URL || 'https://jthauling2llc.com').replace(/\/+$/, '').replace(/^http:\/\/(?!localhost)/, 'https://');
 
 /** Page metadata with canonical URL, Open Graph and Twitter cards. */
@@ -11,12 +12,14 @@ export function pageMeta({
   path,
   image,
   noindex = false,
+  name = SITE_NAME,
 }: {
   title: string;
   description: string;
   path: string;
   image?: ImageKey;
   noindex?: boolean;
+  name?: string;
 }): Metadata {
   const og = image ? [{ url: imageSrc(image, 1600), alt: description }] : undefined;
   return {
@@ -26,13 +29,13 @@ export function pageMeta({
     robots: noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       type: 'website',
-      siteName: SITE_NAME,
+      siteName: name,
       locale: 'en_US',
       url: path,
       title,
       description,
       // The branded card is always first; the page photo is a secondary image.
-      images: [{ url: '/assets/brand/og-image.jpg', width: 1200, height: 630, alt: 'J&T Hauling 2 LLC: Moving your business forward' }, ...(og ?? [])],
+      images: [{ url: '/assets/brand/og-image.jpg', width: 1200, height: 630, alt: `${name}: Moving your business forward` }, ...(og ?? [])],
     },
     twitter: { card: 'summary_large_image', title, description, images: ['/assets/brand/og-image.jpg'] },
   };

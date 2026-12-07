@@ -1,14 +1,13 @@
 import Link from 'next/link';
-import { pageMeta } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
 import { getSettings } from '@/lib/settings';
 
-export const metadata = pageMeta({
-  title: 'Privacy Policy | J&T Hauling 2 LLC',
-  description: 'How J&T Hauling 2 LLC collects, uses and protects information submitted through this website.',
+export const generateMetadata = () =>
+  metaFor({
+  title: 'Privacy Policy | {{name}}',
+  description: 'How {{name}} collects, uses and protects information submitted through this website.',
   path: '/privacy-policy',
 });
-
-const EFFECTIVE = 'December 2, 2026';
 
 export default async function PrivacyPage() {
   const s = await getSettings();
@@ -17,13 +16,8 @@ export default async function PrivacyPage() {
       <div className="container-x">
         <p className="label label--rust">Legal</p>
         <h1 className="display display--xl" style={{ color: 'var(--color-petrol)', margin: '1rem 0 .75rem' }}>Privacy policy</h1>
-        <p className="mono" style={{ fontSize: '.8rem', color: 'var(--color-rust)' }}>Effective {EFFECTIVE}</p>
 
         <div className="prose" style={{ marginTop: '2.5rem' }}>
-          <p>
-            This policy explains how J&amp;T Hauling 2 LLC (“we”, “us”) handles information collected through jthauling2llc.com. We keep collection to what we need to respond to carriers who contact us.
-          </p>
-
           <h2>Information you give us</h2>
           <p>When you use our contact form or Dispatch Fit, we collect the details you enter, which may include:</p>
           <ul>
@@ -43,12 +37,12 @@ export default async function PrivacyPage() {
 
           <h2>How it is stored and shared</h2>
           <p>
-            Submissions are stored in our website database and sent to our business email inbox so our team can respond. They are processed by our hosting and email service providers only to operate those services. We may disclose information if required by law.
+            Submissions are sent by email to our business inbox so our team can respond. The website does not keep a separate database of submissions. They are processed by our hosting and email service providers only to operate those services. We may disclose information if required by law.
           </p>
 
           <h2>Technical information</h2>
           <p>
-            To prevent spam, we keep a one-way, non-reversible hash of the IP address used to submit a form, along with the time of submission. Our hosting provider may keep standard server logs, such as IP address, browser type and pages requested, for security and reliability.
+            To prevent spam, the website briefly keeps a non-reversible hash of the IP address used to submit a form in temporary memory; it is not written to storage. Our hosting provider may keep standard server logs, such as IP address, browser type and pages requested, for security and reliability.
           </p>
 
           <h2>Cookies and local storage</h2>
@@ -58,7 +52,7 @@ export default async function PrivacyPage() {
 
           <h2>How long we keep it</h2>
           <p>
-            We keep inquiry information for as long as needed to respond to you and to maintain any business relationship that follows, then delete it. Spam-prevention records are deleted automatically within a day.
+            We keep inquiry emails for as long as needed to respond to you and to maintain any business relationship that follows, then delete them. Spam-prevention data is held only in temporary memory and expires within a day.
           </p>
 
           <h2>Your choices</h2>

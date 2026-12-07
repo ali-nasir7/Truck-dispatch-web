@@ -2,7 +2,7 @@
   "name": "jthauling2llc",
   "private": true,
   "version": "1.0.0",
-  "description": "J&T Hauling 2 LLC website: Next.js App Router, TypeScript, Tailwind CSS, MySQL.",
+  "description": "JTHAULING2LLC website: Next.js App Router, TypeScript, Tailwind CSS, Vercel Blob.",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -12,7 +12,6 @@
     "images": "node tools/images.mjs",
     "brand": "node tools/brand.mjs",
     "test:e2e": "node tools/e2e.mjs",
-    "db:migrate": "node tools/migrate.mjs",
     "package": "node tools/package.mjs",
     "hash-password": "node tools/hash-password.mjs",
     "smtp-sink": "node tools/smtp-sink.mjs"
@@ -41,9 +40,9 @@
     "@types/nodemailer": "^7.0.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.3",
     "motion": "^12.43.0",
-    "mysql2": "^3.26.0",
     "next": "^15.5.29",
     "nodemailer": "^10.6.0",
     "react": "^19.1.10",

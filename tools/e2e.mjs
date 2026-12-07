@@ -1,12 +1,13 @@
 // End-to-end checks against a running site (default http://localhost:3000).
 // Requires: Chrome installed, the site running, and for form tests the local
-// SMTP sink (node tools/smtp-sink.mjs) plus a configured database.
+// SMTP sink (node tools/smtp-sink.mjs) (no database needed).
 //
 // Usage: BASE_URL=http://localhost:3000 ADMIN_USERNAME=admin ADMIN_PASSWORD=... node tools/e2e.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
@@ -256,8 +257,6 @@ console.log('\nAdmin');
   const page = await ctx.newPage();
   let r = await fetch(`${BASE}/admin`, { redirect: 'manual' });
   check([307, 302, 303].includes(r.status) && (r.headers.get('location') ?? '').includes('/admin/login'), 'Unauthenticated /admin redirects to login');
-  r = await fetch(`${BASE}/admin/leads`, { redirect: 'manual' });
-  check([307, 302, 303].includes(r.status), 'Unauthenticated /admin/leads redirects to login');
 
   await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle' });
   await page.fill('input[name="username"]', ADMIN_USER);
@@ -276,9 +275,9 @@ console.log('\nAdmin');
   const sc = (await ctx.cookies()).find((c) => c.name.includes('jt_admin'));
   check(sc && sc.httpOnly && sc.sameSite === 'Strict', 'Session cookie is HttpOnly + SameSite=Strict');
 
-  const phone = '(555) 410-2290';
+  const phone = '(910) 227-9618';
   await page.fill('#s-business_phone', phone);
-  await page.fill('#s-business_email', 'dispatch@jthauling2llc.com');
+  await page.fill('#s-business_email', 'info@jthauling2llc.com');
   await page.fill('#s-business_hours', 'Mon–Fri · 7:00 AM – 7:00 PM ET\nSat · 8:00 AM – 1:00 PM ET');
   await page.fill('#s-social_facebook', 'not a facebook link');
   await page.click('.admin-savebar button');
@@ -297,18 +296,50 @@ console.log('\nAdmin');
   const pub = await ctx.newPage();
   await pub.goto(BASE + '/contact', { waitUntil: 'networkidle' });
   const contactText = await pub.locator('main').innerText();
-  check(contactText.includes(phone) && contactText.includes('dispatch@jthauling2llc.com'), 'Public site reflects new settings');
+  check(contactText.includes(phone) && contactText.includes('info@jthauling2llc.com'), 'Public site reflects new settings');
   const footer = await pub.locator('.site-footer').innerHTML();
-  check(footer.includes('https://facebook.com/jthauling2') && footer.includes('tel:+15554102290'), 'Footer shows phone link and social link');
+  check(footer.includes('https://facebook.com/jthauling2') && footer.includes('tel:+19102279618'), 'Footer shows phone link and social link');
 
-  await page.goto(BASE + '/admin/leads', { waitUntil: 'networkidle' });
-  const leads = await page.locator('.admin-lead').count();
-  check(leads >= 2, 'Leads are stored in the database and listed', `${leads} leads`);
-  await page.locator('.admin-lead summary').first().click();
-  await page.screenshot({ path: path.join(out, 'admin-leads.png'), fullPage: true });
+  // Brand: rename + logo upload, reflected on the public site immediately.
+  const testName = 'JTHAULING2LLC QA';
+  const png = await sharp({ create: { width: 320, height: 80, channels: 4, background: '#E64833' } }).png().toBuffer();
+  await page.fill('#s-business_name', testName);
+  await page.setInputFiles('#s-logo', { name: 'logo.png', mimeType: 'image/png', buffer: png });
+  await page.click('.admin-savebar button');
+  await page.locator('.admin-alert--ok[role="status"]').waitFor({ timeout: 15000 });
+  const logoSrc = await page.locator('.admin-logo__preview img').getAttribute('src');
+  check(Boolean(logoSrc && !logoSrc.startsWith('blob:')), 'Logo uploaded and stored', logoSrc ?? '');
+  await pub.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const headerImg = await pub.locator('.site-header .brand-logo__img').getAttribute('src');
+  const loaded = await pub.locator('.site-header .brand-logo__img').evaluate((i) => i.complete && i.naturalWidth > 0);
+  check(headerImg === logoSrc && loaded, 'New logo shows in the public header immediately');
+  const title = await pub.title();
+  const footerName = await pub.locator('.site-footer__bottom').innerText();
+  check(title.includes(testName) && footerName.includes(testName), 'New business name shows in titles and footer immediately', title);
+  await page.screenshot({ path: path.join(out, 'admin-settings-brand.png'), fullPage: true });
+
+  // Fake image rejected; then restore defaults.
+  await page.setInputFiles('#s-logo', { name: 'evil.png', mimeType: 'image/png', buffer: Buffer.from('<html>not an image</html>') });
+  await page.click('.admin-savebar button');
+  await page.locator('.admin-error').first().waitFor({ timeout: 10000 });
+  check((await page.locator('.admin-error').first().innerText()).includes('PNG'), 'Non-image upload rejected by file signature');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.fill('#s-business_name', 'JTHAULING2LLC');
+  await page.check('input[name="remove_logo"]');
+  await page.click('.admin-savebar button');
+  await page.locator('.admin-alert--ok[role="status"]').waitFor({ timeout: 15000 });
+  await pub.goto(BASE + '/', { waitUntil: 'networkidle' });
+  check((await pub.locator('.site-header .brand-logo__img').getAttribute('src')) === '/assets/brand/logo.png' && (await pub.title()).includes('JTHAULING2LLC') && !(await pub.title()).includes('QA'), 'Logo removal restores the official logo and name restore goes live');
+  const svcStatus = [];
+  for (const k of ['dry-van', 'reefer', 'flatbed', 'power-only', 'box-truck', 'hotshot']) {
+    const r = await pub.goto(`${BASE}/services/${k}`, { waitUntil: 'load' });
+    svcStatus.push(`${k}:${r?.status()}`);
+  }
+  check(svcStatus.every((x) => x.endsWith(':200')), 'Service pages still load after admin saves', svcStatus.join(' '));
 
   await page.click('.admin-side__logout');
   await page.waitForURL('**/admin/login');
+  check(!(await ctx.cookies()).some((c) => c.name.includes('jt_admin') && c.value), 'Logout clears the session cookie');
   r = await page.goto(BASE + '/admin');
   check(page.url().includes('/admin/login'), 'Logout ends the session');
   await ctx.close();

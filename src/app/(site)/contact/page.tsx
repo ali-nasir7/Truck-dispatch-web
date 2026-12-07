@@ -3,12 +3,13 @@ import { ContactForm } from '@/components/forms/ContactForm';
 import { PageHero } from '@/components/site/Sections';
 import { Icon } from '@/components/ui/Icon';
 import { telHref } from '@/lib/format';
-import { pageMeta } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
 import { getSettings, hoursLines } from '@/lib/settings';
 
-export const metadata = pageMeta({
-  title: 'Contact Us | J&T Hauling 2 LLC',
-  description: 'Contact J&T Hauling 2 LLC about truck dispatch for your owner-operator business or fleet.',
+export const generateMetadata = () =>
+  metaFor({
+  title: 'Contact Us | {{name}}',
+  description: 'Contact {{name}} about truck dispatch for your owner-operator business or fleet.',
   path: '/contact',
   image: 'driver-cab',
 });

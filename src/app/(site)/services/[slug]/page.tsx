@@ -5,10 +5,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
 import { Rig } from '@/components/ui/Rig';
 import { equipment, equipmentKeys, included, type EquipmentKey } from '@/content/site';
-import { pageMeta, SITE_URL } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
+import { SITE_URL } from '@/lib/seo/site';
 import { getSettings } from '@/lib/settings';
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return equipmentKeys.map((slug) => ({ slug }));
@@ -18,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const eq = equipment[slug as EquipmentKey];
   if (!eq) return {};
-  return pageMeta({ title: `${eq.title} | J&T Hauling 2 LLC`, description: eq.summary, path: `/services/${slug}`, image: eq.image });
+  return metaFor({ title: `${eq.title} | {{name}}`, description: eq.summary, path: `/services/${slug}`, image: eq.image });
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,7 +39,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             serviceType: 'Truck dispatch',
             description: eq.description,
             areaServed: { '@type': 'Country', name: 'United States' },
-            provider: { '@type': 'Organization', name: 'J&T Hauling 2 LLC', url: `${SITE_URL}/` },
+            provider: { '@type': 'Organization', name: settings.business_name, url: `${SITE_URL}/` },
             url: `${SITE_URL}/services/${key}`,
           },
           {

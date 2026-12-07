@@ -1,36 +1,23 @@
 import { redirect } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { adminConfigured, getSession, loginCsrf } from '@/lib/auth';
-import { isDbConfigured } from '@/lib/env';
+import { getSettingsFresh } from '@/lib/settings';
 import { LoginForm } from './LoginForm';
 
 export const metadata = { title: 'Sign in' };
 
 export default async function LoginPage() {
-  let session = null;
-  if (isDbConfigured()) {
-    try {
-      session = await getSession();
-    } catch {
-      session = null;
-    }
-  }
-  if (session) redirect('/admin');
-
-  const problems: string[] = [];
-  if (!adminConfigured()) problems.push('ADMIN_USERNAME and ADMIN_PASSWORD are not set on the server.');
-  if (!isDbConfigured()) problems.push('Database credentials (DB_NAME, DB_USER, DB_PASSWORD) are not set on the server.');
-
+  if (await getSession()) redirect('/admin');
+  const s = await getSettingsFresh();
   return (
     <main className="admin-login">
       <div className="admin-login__card">
-        <Logo className="logo logo--dark admin-login__logo" />
+        <Logo className="brand-logo--dark" name={s.business_name} logoUrl={s.logo_url} showName={s.show_name_with_logo === '1'} />
         <h1>Admin sign in</h1>
-        <p className="admin-muted">Manage business contact details shown on jthauling2llc.com.</p>
-        {problems.length > 0 && (
+        <p className="admin-muted">Manage the business name, logo and contact details shown on the website.</p>
+        {!adminConfigured() && (
           <div className="admin-alert admin-alert--error" role="alert">
-            <strong>Setup needed:</strong>
-            <ul>{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+            <strong>Setup needed:</strong> ADMIN_USERNAME and ADMIN_PASSWORD are not set on the server.
           </div>
         )}
         <LoginForm csrf={await loginCsrf()} />

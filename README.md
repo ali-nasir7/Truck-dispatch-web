@@ -2,9 +2,9 @@
 
 Production website for **https://jthauling2llc.com**, a truck dispatch service for owner-operators and fleets.
 
-- **Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · MySQL/MariaDB (`mysql2`) · Nodemailer · Zod
-- **Hosting target:** Hostinger Node.js Web App (Node 22), MySQL database on the same plan
-- **Signature feature:** *Find Your Dispatch Fit*, a 7-step carrier profile builder with a live route map and profile ticket. It emails the profile to the business and saves it to the database.
+- **Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Nodemailer · Zod · no database
+- **Hosting target:** Hostinger Node.js Web App (Node 22). No database: settings are a small JSON file, leads go straight to email.
+- **Signature feature:** *Find Your Dispatch Fit*, a 7-step carrier profile builder with a live route map and profile ticket. It emails the profile to the business.
 
 ---
 
@@ -37,7 +37,7 @@ Production website for **https://jthauling2llc.com**, a truck dispatch service f
 | `/faq` | Grouped FAQ (with FAQPage structured data) |
 | `/contact` | Contact form + admin-managed contact details |
 | `/privacy-policy` | Privacy policy matching what the site actually does |
-| `/admin`, `/admin/leads`, `/admin/login` | Admin: business settings + submitted leads |
+| `/admin`, `/admin/login` | Admin: business settings and logo |
 | `/sitemap.xml`, `/robots.txt` | Generated SEO files |
 
 SEO: per-page titles, descriptions, canonical URLs, Open Graph/Twitter cards (branded 1200×630 image), Organization / Service / Breadcrumb / FAQPage JSON-LD, and a `www → apex` 301 redirect.
@@ -61,7 +61,7 @@ There is **no testimonials section**. Add one only with real, permissioned revie
 
 ## Local development
 
-Requirements: Node.js 20.9+ (22 recommended), a MySQL 8 or MariaDB 10.4+ database.
+Requirements: Node.js 20.9+ (22 recommended). No database.
 
 ```bash
 npm install
@@ -69,7 +69,7 @@ cp .env.example .env.local      # then fill in values (see below)
 npm run dev                     # http://localhost:3000
 ```
 
-The database tables are created automatically on first use. To create them up front, run `npm run db:migrate`.
+Settings saved in `/admin` go to `.data/settings.json` (or `DATA_DIR`).
 
 To test email locally without a real mailbox:
 
@@ -97,150 +97,85 @@ All are **server-side only**. None use the `NEXT_PUBLIC_` prefix, so none reach 
 | Variable | Required | Example / notes |
 |---|---|---|
 | `SITE_URL` | yes | `https://jthauling2llc.com`. Used for canonical URLs, sitemap and Open Graph. Production always forces `https`. |
-| `ADMIN_USERNAME` | yes | Admin login name |
+| `ADMIN_USERNAME` | yes | Admin login name (an email address works) |
 | `ADMIN_PASSWORD` | yes | Plain text **or** a bcrypt hash (recommended): `npm run hash-password -- "long-unique-password"` |
 | `APP_SECRET` | yes | 64 random hex characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `DB_HOST` | yes | `127.0.0.1` on Hostinger (**not** `localhost`) |
-| `DB_PORT` | yes | `3306` |
-| `DB_NAME` | yes | Full prefixed name, e.g. `u123456789_jthauling` |
-| `DB_USER` | yes | Full prefixed user, e.g. `u123456789_jtweb` |
-| `DB_PASSWORD` | yes | Database password |
+| `DATA_DIR` | recommended | Folder outside the app, e.g. `/home/u123456789/jt-data`, so admin saves and logo uploads survive redeploys. Default `./.data`. |
 | `SMTP_HOST` | for email | `smtp.hostinger.com` |
 | `SMTP_PORT` | for email | `465` (SSL) or `587` (STARTTLS) |
 | `SMTP_USER` | for email | The mailbox, e.g. `website@jthauling2llc.com` |
 | `SMTP_PASSWORD` | for email | Mailbox password |
 | `SMTP_FROM` | optional | Defaults to `SMTP_USER` (Hostinger requires From = the authenticated mailbox) |
-| `SMTP_FROM_NAME` | optional | Default `J&T Hauling 2 LLC Website` |
+| `SMTP_FROM_NAME` | optional | e.g. `J&T Hauling 2 LLC Website` |
 | `SMTP_SECURE` | optional | `ssl`, `tls` or `none`. Auto-detected from the port. |
-| `CONTACT_EMAIL` | for email | Inbox that receives leads. The admin "Send submissions to" field overrides it. |
+| `CONTACT_EMAIL` | for email | Inbox that receives leads. The admin lead-email field overrides it. |
+| `BLOB_READ_WRITE_TOKEN` | no | Vercel only. Leave empty on Hostinger. |
+
+Business details (email, phone, address, MC, USDOT, lead inbox) have built-in defaults in `src/lib/settings.ts`, so the site is correct even before anything is saved in `/admin`.
 
 ## Deploying to Hostinger
 
-Hostinger runs Node.js apps on its Web and Cloud hosting plans (Node 18/20/22/24). Next.js needs Node 20+; use **22**. Hostinger builds Next.js in standalone server mode automatically.
+Hostinger runs Node.js apps on its Web and Cloud hosting plans. Use **Node 22**.
 
 > ⚠️ **jthauling2llc.com currently runs WordPress.** Hostinger can't convert a WordPress site to Node.js in place. The domain has to be removed and re-added as a Web App, which deletes the WordPress files. **Back up first.**
 
-### 1. Back up the current WordPress site
-hPanel → **Websites → jthauling2llc.com → Backups** → download a full backup (files + database).
-
-### 2. Create the MySQL database
-hPanel → **Databases → Management → Create a new database**. Note the full **database name**, **username** (both start with `u…_`) and **password**.
-
-### 3. Create the sending mailbox
-hPanel → **Emails** → create e.g. `website@jthauling2llc.com`. This becomes `SMTP_USER`/`SMTP_PASSWORD` (host `smtp.hostinger.com`, port `465`). Decide which inbox should receive leads (`CONTACT_EMAIL`).
-
-### 4. Remove the WordPress website (keep email!)
-hPanel → **Websites** → jthauling2llc.com → **⋯ → Delete website**. **Leave "Delete email service" unchecked.** If it's the plan's main domain, set another domain as main first.
-
-### 5. Create the Node.js Web App
-hPanel → **Websites → Add website / Create site → Web App** → domain `jthauling2llc.com`. Choose **one** source:
-
-- **GitHub (recommended, redeploys on push):** push this project to a private repository and import it.
-- **Upload:** run `npm run package` and upload `deploy/jthauling2llc-site.zip`. It contains source only; Hostinger installs and builds.
-
-Build settings: **Framework** `Next.js` · **Node.js version** `22` · **Build command** `build` · **Output directory** `.next` · **Package manager** npm (detected from `package-lock.json`).
-
-### 6. Environment variables
-In the deploy screen (or later: **Website dashboard → Environment variables**), fill in every key Hostinger detects from `.env.example` (see the [table above](#environment-variables)). Saving variables redeploys or restarts the app.
-
-### 7. Deploy and enable SSL
-Click **Deploy**. Then confirm **SSL** is active for `jthauling2llc.com` and `www.jthauling2llc.com` (hPanel → Security → SSL). The app redirects `www` to the apex domain.
-
-### 8. Check DNS and email
-Make sure the domain's A records point to the new website and that **MX records are unchanged**, so business email keeps working.
+1. **Back up WordPress:** hPanel → Websites → jthauling2llc.com → Backups → download files + database.
+2. **Create the sending mailbox:** hPanel → Emails → e.g. `website@jthauling2llc.com` (becomes `SMTP_USER` / `SMTP_PASSWORD`).
+3. **Remove the WordPress website, keep email:** Websites → ⋯ → Delete website, with **"Delete email service" unchecked**.
+4. **Create the Node.js Web App:** Websites → Add website → Web App → `jthauling2llc.com`. Source: GitHub (private repo) **or** upload `deploy/jthauling2llc-site.zip` from `npm run package` (source only; Hostinger installs and builds). Build settings: Framework `Next.js` · Node `22` · build command `build` · output `.next` · npm.
+5. **Environment variables:** fill in the table above. Saving them restarts the app.
+6. **Deploy, then SSL:** confirm SSL for `jthauling2llc.com` and `www` (the app redirects `www` to the apex).
+7. **DNS/email:** A records point to the new site, **MX records unchanged**.
 
 ## After going live
 
-1. Visit `https://jthauling2llc.com/admin/login` and sign in.
-2. Under **Business settings**, enter the phone, email, hours, address (optional), socials and MC/USDOT (only if verified). Save, then check the public site.
-3. The banner at the top of the settings page confirms whether email is configured.
-4. Submit a real test through `/contact` and `/dispatch-fit`. Confirm the email arrives and that both appear under **Admin → Leads** with status **Emailed**.
-5. Open `https://jthauling2llc.com/sitemap.xml` and check that the URLs use `https://jthauling2llc.com`.
-6. Submit the sitemap in Google Search Console.
+1. Sign in at `https://jthauling2llc.com/admin/login` and check the business details and the email-status banner.
+2. Send a real test through `/contact` and `/dispatch-fit` and confirm the email arrives.
+3. Check `https://jthauling2llc.com/sitemap.xml`, then submit it in Google Search Console.
 
 ## Admin panel
 
-- **URL:** `/admin` (login at `/admin/login`). The only account is the one defined by `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
-- **Business settings:** phone, email, address, hours, lead inbox override, CTA note, footer text, MC/USDOT, social links. Everything is validated server-side, stored in MySQL and shown on the public site within seconds.
-- **Leads:** the latest 200 submissions with full Dispatch Fit answers and email delivery status. You can delete a lead (e.g. for a privacy request).
-- **Security:** credentials never reach the browser. Sessions are random 256-bit tokens stored hashed in MySQL, sent as an `HttpOnly`, `Secure`, `SameSite=Strict`, `__Host-` cookie, with a 30-minute idle and 8-hour absolute timeout. Logins are rate-limited (5 failures per IP per 15 minutes, plus a global cap). CSRF tokens protect every admin action, and admin pages are `noindex` and `no-store`.
+- **URL:** `/admin` (login at `/admin/login`). The only account is `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
+- **Business settings:** name, logo upload, phone, email, address, hours, lead inbox, CTA note, footer text, MC/USDOT, social links. Validated server-side and live immediately.
+- **Security:** signed `HttpOnly`, `SameSite=Strict` session cookie; changing the password or `APP_SECRET` signs everyone out. Logins are rate-limited, every action is CSRF-protected, admin pages are `noindex`.
 
 ## Forms, email and spam protection
 
-Both forms submit to `/api/leads/[contact|fit]`:
-
-1. **Same-origin check:** cross-site posts are rejected.
-2. **Signed, timestamped form token:** HMAC with `APP_SECRET`. It blocks forged requests and acts as a time trap (submitted in under 3 seconds = bot).
-3. **Honeypot field.**
-4. **Rate limit:** 5 successful submissions per IP per 15 minutes, stored in MySQL. IPs are stored only as keyed hashes.
-5. **Zod validation and sanitisation** (strip tags and control characters, whitelisted options, length limits).
-6. **Saved to MySQL first, then emailed** via SMTP (Reply-To = the carrier).
-
-Honest outcomes, never a fake success:
-
-| Situation | Visitor sees | Lead record |
-|---|---|---|
-| Email sent | "Your message has been sent…" | `Emailed` |
-| SMTP missing or down | "We received your message and saved it for our team. Our email notification is delayed…" plus direct phone/email if set | `Saved · email not configured/failed` |
-| Database and email both unavailable | "We could not submit your message right now, so nothing was sent…" | none |
+Both forms post to `/api/leads/[contact|fit]` and are protected by a same-origin check, a signed timestamped token (time trap), a honeypot, a per-IP rate limit and Zod validation. Submissions are **emailed only** (Reply-To = the carrier); nothing is stored. If SMTP is missing or down, the visitor is told plainly and shown the direct phone/email instead of a fake success.
 
 ## Testing
 
 ```bash
-npm run build && npm start                          # or the standalone server
+npm run build && npm start
 npm run smtp-sink                                   # separate terminal
-ADMIN_USERNAME=admin ADMIN_PASSWORD=… npm run test:e2e
+ADMIN_USERNAME=… ADMIN_PASSWORD=… npm run test:e2e
 ```
 
-`tools/e2e.mjs` runs 89 checks in Chrome:
-- all 13 public pages at 375 / 768 / 1280 / 1920 px: HTTP status, console errors, horizontal overflow, broken images, title, description, canonical and h1
-- the 404 page and mobile menu behaviour
-- all internal links
-- the contact form, including real SMTP capture
-- API protections: time trap, cross-origin, forged token, honeypot, server validation
-- the full Dispatch Fit flow: map routes, review, email contents
-- admin: redirects, invalid and valid login, cookie flags, invalid settings, persistence, public reflection, leads, logout
-- login lockout
-
-Last run: **89/89 passing** on the standalone production build. Lint, type-check and `npm audit --omit=dev` are clean (0 vulnerabilities).
+`tools/e2e.mjs` runs 94 checks in Chrome: every page at 4 widths, links, mobile menu, contact form and Dispatch Fit with real SMTP capture, API protections, admin login/settings/logo, service pages after admin saves, and login lockout.
 
 ## Project structure
 
 ```
 src/
-  app/
-    (site)/             public pages (ISR, 60s + instant revalidation on admin save)
-    admin/              login, settings, leads, server actions
-    api/                form-token + leads endpoints
-    globals.css         design tokens (Tailwind @theme) + component styles
-    sitemap.ts robots.ts not-found.tsx layout.tsx fonts.ts
-  components/
-    brand/              Logo + generated geometry
-    fit/                Dispatch Fit (client) + server-rendered US map
-    forms/              contact form, form token hook
-    home/ site/ ui/     sections, header/footer, Picture, Icon, Rig illustrations
-  content/              all site copy (site.ts) + form options (fit-options.ts)
-  data/                 image manifest + generated metadata
-  lib/                  db, auth, security, settings, leads, mailer, usmap, seo
-  middleware.ts         www → apex redirect
-public/assets/          brand files, responsive photos
-tools/                  image/brand generators, e2e tests, SMTP sink, migrate, packager
+  app/(site)/     public pages      app/admin/   login + settings
+  app/api/        form token, leads, logo
+  components/     brand, fit, forms, home, site, ui
+  content/        all site copy (site.ts) + form options
+  lib/            auth, security, settings, store, leads, mailer, seo
+public/assets/    brand files, photos
+tools/            brand/image generators, e2e tests, SMTP sink, packager
 ```
 
 ## Brand assets and images
 
-- **Logo:** an original mark in which the T's crossbar is a raked horizon and the J is a road that widens toward the viewer, with a dashed centre line. Files are in `public/assets/brand/`: `logo-horizontal-dark.svg` (for light backgrounds), `logo-horizontal-light.svg` (for dark backgrounds), `icon-dark.svg`, `icon-light.svg`, `icon-tile.svg`, PNG app icons and `og-image.jpg`. The favicon set is in `public/`. Regenerate with `npm run brand`.
-- **Palette:** Deep Petrol `#244855` · Signal Orange `#E64833` · Burnt Rust `#874F41` · Muted Teal `#90AEAD` · Warm Cream `#FBE9D0`. Contrast-safe variants are documented in `globals.css`.
-- **Type:** Big Shoulders Display (headlines), Manrope (body), Instrument Serif italic (editorial accents), IBM Plex Mono (labels). All self-hosted (SIL OFL).
-- **Photography:** Unsplash, under the [Unsplash License](https://unsplash.com/license) (free commercial use, no attribution required). Sources are listed in `src/data/images.json`. Photos are pre-optimised to AVIF/WebP at several widths with intrinsic sizes and lazy loading.
-- **Illustrations:** the equipment line art and the US route map are original SVG made for this site.
+- **Logo:** the official J&T Hauling 2 LLC logo (`tools/brand/logo-source.png`). `npm run brand` generates `public/assets/brand/logo.png|webp`, app icons, `og-image.jpg` and `public/favicon.ico` / `apple-touch-icon.png` from it. An uploaded logo in `/admin` replaces it on the site.
+- **Photography:** Unsplash License (free commercial use). Sources in `src/data/images.json`.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| Admin login says "database is not configured" | Set `DB_NAME`, `DB_USER`, `DB_PASSWORD` and restart the app |
-| `Access denied … @'::1'` | Use `DB_HOST=127.0.0.1`, not `localhost` |
-| Leads show "Saved · email failed" | Check `SMTP_*` values; Hostinger needs `SMTP_FROM` = `SMTP_USER`, port 465 |
-| Settings change not visible | Wait up to 60 seconds, or save again. Each process refreshes on save or every 60 seconds. |
+| Form says email is delayed | Check `SMTP_*`; Hostinger needs `SMTP_FROM` = `SMTP_USER`, port 465 |
+| Admin changes lost after redeploy | Set `DATA_DIR` to a folder outside the app |
+| Admin login always fails | Check `ADMIN_USERNAME`/`ADMIN_PASSWORD`; paste the whole `bcrypt:…` value from `npm run hash-password` (raw `$2b$…` hashes get mangled by Next.js env expansion) |
 | 503 errors under load | Hostinger limits processes per plan; check Resource Usage in hPanel |

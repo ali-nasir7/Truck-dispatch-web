@@ -60,7 +60,7 @@ const FIELD_STEP: Partial<Record<Field, number>> = {
 
 type Geo = { states: Record<StateCode, [number, number]>; regions: Record<RegionKey, [number, number]> };
 
-export function DispatchFit({ map, geo, mapSize }: { map: React.ReactNode; geo: Geo; mapSize: [number, number] }) {
+export function DispatchFit({ name, map, geo, mapSize }: { name: string; map: React.ReactNode; geo: Geo; mapSize: [number, number] }) {
   const reduce = useReducedMotion();
   const [v, setV] = useState<Values>(EMPTY);
   const [step, setStep] = useState(0);
@@ -448,7 +448,7 @@ export function DispatchFit({ map, geo, mapSize }: { map: React.ReactNode; geo: 
               ))}
             </dl>
             <p className="fit__fine">
-              This sends your answers to J&amp;T Hauling 2 LLC so a dispatcher can contact you. Dispatch Fit doesn’t show live loads or promise rates or earnings. See our <Link href="/privacy-policy">privacy policy</Link>.
+              This sends your answers to {name} so a dispatcher can contact you. Dispatch Fit doesn’t show live loads or promise rates or earnings. See our <Link href="/privacy-policy">privacy policy</Link>.
             </p>
           </>
         );
@@ -575,7 +575,7 @@ export function DispatchFit({ map, geo, mapSize }: { map: React.ReactNode; geo: 
             </dl>
             <div className="ticket__foot" aria-hidden="true">
               <span className="ticket__barcode" />
-              <span className="mono">J&amp;T · Hauling 2</span>
+              <span className="mono">{name}</span>
             </div>
           </div>
         </aside>

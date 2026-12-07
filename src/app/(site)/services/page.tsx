@@ -6,11 +6,12 @@ import { Picture } from '@/components/ui/Picture';
 import { Rig } from '@/components/ui/Rig';
 import { equipment, equipmentKeys, included } from '@/content/site';
 import { pad2 } from '@/lib/format';
-import { pageMeta } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
 import { getSettings } from '@/lib/settings';
 
-export const metadata = pageMeta({
-  title: 'Truck Dispatch Services | J&T Hauling 2 LLC',
+export const generateMetadata = () =>
+  metaFor({
+  title: 'Truck Dispatch Services | {{name}}',
   description: 'Dispatch for dry van, reefer, flatbed and step deck, power only, box truck and hotshot carriers. Load booking, rate negotiation, broker packets, invoicing and detention claims.',
   path: '/services',
   image: 'dusk-lot',
@@ -78,7 +79,7 @@ export default async function ServicesPage() {
           <ul className="included" data-reveal-stagger="">
             {included.map((x) => <li key={x}>{x}</li>)}
           </ul>
-          <Comparison />
+          <Comparison name={settings.business_name} />
         </div>
       </section>
 

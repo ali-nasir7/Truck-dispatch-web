@@ -17,13 +17,8 @@ export const env = {
   adminUsername: () => read('ADMIN_USERNAME'),
   adminPassword: () => read('ADMIN_PASSWORD'),
   appSecret: () => read('APP_SECRET'),
-  db: () => ({
-    host: read('DB_HOST') || '127.0.0.1',
-    port: Number(read('DB_PORT') || 3306),
-    database: read('DB_NAME'),
-    user: read('DB_USER'),
-    password: read('DB_PASSWORD'),
-  }),
+  /** Vercel Blob token (added automatically when a Blob store is connected to the project). */
+  blobToken: () => read('BLOB_READ_WRITE_TOKEN'),
   smtp: () => ({
     host: read('SMTP_HOST'),
     port: Number(read('SMTP_PORT') || 0),
@@ -31,12 +26,7 @@ export const env = {
     password: read('SMTP_PASSWORD'),
     secure: read('SMTP_SECURE').toLowerCase(),
     from: read('SMTP_FROM') || read('SMTP_USER'),
-    fromName: read('SMTP_FROM_NAME') || 'J&T Hauling 2 LLC Website',
+    fromName: read('SMTP_FROM_NAME'),
   }),
   contactEmail: () => read('CONTACT_EMAIL'),
 };
-
-export function isDbConfigured(): boolean {
-  const d = env.db();
-  return Boolean(d.database && d.user);
-}

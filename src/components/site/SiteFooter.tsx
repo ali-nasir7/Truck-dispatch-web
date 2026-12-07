@@ -16,8 +16,8 @@ export function SiteFooter({ settings: s }: { settings: Settings }) {
       <div className="container-x">
         <div className="site-footer__top">
           <div className="site-footer__brand">
-            <Link href="/" aria-label="J&T Hauling 2 LLC home">
-              <Logo />
+            <Link href="/" aria-label={`${s.business_name} home`}>
+              <Logo name={s.business_name} logoUrl={s.logo_url} showName={s.show_name_with_logo === '1'} />
             </Link>
             <p className="site-footer__blurb">
               {s.footer_note ||
@@ -81,10 +81,10 @@ export function SiteFooter({ settings: s }: { settings: Settings }) {
           </div>
         </div>
 
-        <div className="site-footer__wordmark" aria-hidden="true">J&amp;T Hauling</div>
+        <div className="site-footer__wordmark" aria-hidden="true">{s.business_name}</div>
 
         <div className="site-footer__bottom">
-          <p>© {year} J&amp;T Hauling 2 LLC. All rights reserved.</p>
+          <p>© {year} {s.business_name}. All rights reserved.</p>
           {(s.mc_number || s.usdot_number) && (
             <p className="mono">
               {[s.mc_number && `MC-${s.mc_number}`, s.usdot_number && `USDOT ${s.usdot_number}`].filter(Boolean).join(' · ')}

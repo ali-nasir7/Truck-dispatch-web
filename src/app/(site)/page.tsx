@@ -6,13 +6,15 @@ import { Comparison, Cta, FaqList, Process, Values } from '@/components/site/Sec
 import { Icon } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
 import { about, equipment, equipmentKeys, faqFlat, hero } from '@/content/site';
+import { withName } from '@/lib/brand';
 import { pad2 } from '@/lib/format';
-import { pageMeta } from '@/lib/seo/site';
+import { metaFor } from '@/lib/seo/meta';
 import { getSettings } from '@/lib/settings';
 
-export const metadata = pageMeta({
-  title: 'J&T Hauling 2 LLC | Truck Dispatch for Owner-Operators & Fleets',
-  description: 'Reliable truck dispatch built around your business. J&T Hauling 2 LLC helps owner-operators and fleets find freight, negotiate rates and handle the back office, with no forced dispatch.',
+export const generateMetadata = () =>
+  metaFor({
+  title: '{{name}} | Truck Dispatch for Owner-Operators & Fleets',
+  description: 'Reliable truck dispatch built around your business. {{name}} helps owner-operators and fleets find freight, negotiate rates and handle the back office, with no forced dispatch.',
   path: '/',
   image: 'hero-dusk',
 });
@@ -61,7 +63,6 @@ export default async function HomePage() {
             </ul>
           </div>
         </div>
-        <p className="hero__coords mono" aria-hidden="true">39.8283° N · 98.5795° W <span>Center of the lower 48</span></p>
         <svg className="hero__route" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
           <path className="hero__route-shadow" d="M-20 92 C 220 92, 300 40, 560 46 S 900 104, 1140 70 S 1380 28, 1460 34" />
           <path className="hero__route-line" id="hero-route" d="M-20 92 C 220 92, 300 40, 560 46 S 900 104, 1140 70 S 1380 28, 1460 34" />
@@ -71,14 +72,6 @@ export default async function HomePage() {
             </animateMotion>
           </circle>
         </svg>
-        <a className="hero__scroll" href="#intro">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs><path id="ring" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
-            <text><textPath href="#ring" textLength="272" lengthAdjust="spacing">Keep rolling · Scroll down · Keep rolling ·</textPath></text>
-          </svg>
-          <Icon name="arrow-down" className="hero__scroll-arrow" />
-          <span className="visually-hidden">Scroll to introduction</span>
-        </a>
       </section>
 
       {/* ======================================================== INTRO */}
@@ -90,11 +83,11 @@ export default async function HomePage() {
               Built around the people <em className="serif">behind the wheel.</em>
             </h2>
             <div className="intro__body" data-reveal="">
-              {about.body.map((p) => <p key={p}>{p}</p>)}
+              {about.body.map((p) => <p key={p}>{withName(p, settings.business_name)}</p>)}
             </div>
             <blockquote className="intro__quote" data-reveal=""><p>{about.quote}</p></blockquote>
             <Link className="link-arrow" href="/about" data-reveal="">
-              <span>More about J&amp;T</span>
+              <span>More about {settings.business_name}</span>
               <Icon name="arrow" />
             </Link>
           </div>
@@ -178,13 +171,13 @@ export default async function HomePage() {
         <div className="container-x">
           <header className="section-head section-head--split">
             <div>
-              <p className="label label--teal" data-reveal="">05 · Why J&amp;T</p>
+              <p className="label label--teal" data-reveal="">05 · Why {settings.business_name}</p>
               <h2 className="display display--xl" data-reveal="">We protect your authority <em className="serif">and your margins.</em></h2>
             </div>
             <p className="section-head__lede" data-reveal="">We don’t just book loads. We defend your rate, handle the paperwork and keep you rolling, with zero forced dispatch.</p>
           </header>
           <Values />
-          <Comparison />
+          <Comparison name={settings.business_name} />
         </div>
       </section>
 
@@ -217,7 +210,7 @@ export default async function HomePage() {
               <Icon name="arrow" />
             </Link>
           </header>
-          <FaqList items={homeFaq} />
+          <FaqList items={homeFaq} name={settings.business_name} />
         </div>
       </section>
 

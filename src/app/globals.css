@@ -178,26 +178,16 @@ html.intro .preloader {
   animation: preloader-out .7s var(--ease-out-expo) 1.25s forwards;
 }
 .preloader__inner { display: grid; justify-items: center; gap: 1.1rem; }
-.preloader .mark { width: 4.5rem; height: 4.5rem; }
-.preloader .mark .logo__bar { fill: var(--color-signal); transform-origin: 4px 12px; animation: bar-in .55s var(--ease-out-expo) both; }
-.preloader .mark .logo__road { fill: var(--color-cream); clip-path: inset(0 0 100% 0); animation: road-in .7s var(--ease-road) .2s forwards; }
-.preloader .mark .logo__lane { fill: none; stroke: var(--color-ink); stroke-width: 1.5; }
+.preloader__logo { width: 13rem; height: auto; padding: .7rem 1rem; background: #fff; border-radius: .75rem; animation: logo-in .6s var(--ease-out-expo) both; }
+@keyframes logo-in { from { opacity: 0; transform: translateY(.5rem) scale(.96); } to { opacity: 1; transform: none; } }
 .preloader__road { width: 9rem; height: 2px; background: rgb(251 233 208 / .14); overflow: hidden; }
 .preloader__road span { display: block; height: 100%; background: var(--color-signal); transform-origin: left; animation: load 1.05s var(--ease-road) .1s both; }
 .preloader__label { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--color-teal); }
-@keyframes bar-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes road-in { to { clip-path: inset(0 0 0 0); } }
 @keyframes load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes preloader-out { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { html.intro .preloader { display: none; } }
 
 /* ------------------------------------------------------------------ Logo */
-.logo { height: 2.5rem; width: auto; }
-.logo__bar, .logo__amp { fill: var(--color-signal); }
-.logo__road, .logo__name { fill: var(--logo-ink, var(--color-cream)); }
-.logo__lane { fill: none; stroke: var(--logo-lane, var(--color-ink)); stroke-width: 1.5; }
-.logo__sub { fill: var(--logo-sub, var(--color-teal)); }
-.logo--dark { --logo-ink: var(--color-petrol); --logo-lane: var(--color-cream); --logo-sub: var(--color-rust); }
 
 /* ----------------------------------------------------------------- Header */
 .site-header {
@@ -208,11 +198,8 @@ html.intro .preloader {
 .site-header[data-hidden='true'] { transform: translateY(-100%); }
 .site-header[data-open='true'] { backdrop-filter: none; background: var(--color-ink); }
 .site-header[data-tone='light']:not([data-scrolled='true']) { color: var(--color-petrol); }
-.site-header[data-tone='light']:not([data-scrolled='true']) .logo { --logo-ink: var(--color-petrol); --logo-lane: var(--color-cream); --logo-sub: var(--color-rust); }
 .site-header__bar { display: flex; align-items: center; gap: 1.5rem; height: 100%; }
 .site-header__brand { display: block; flex: none; margin-right: auto; }
-.site-header__brand .logo { height: 2.35rem; }
-@media (max-width: 23rem) { .site-header__brand .logo { height: 1.9rem; } }
 .site-nav { display: none; }
 @media (min-width: 68rem) { .site-nav { display: block; } }
 .site-nav__list { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
@@ -289,28 +276,14 @@ html.intro .preloader {
 .hero__points { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; list-style: none; padding: 0; margin: 0; font-size: .9rem; font-weight: 600; color: var(--color-teal-200); }
 .hero__points li { display: inline-flex; align-items: center; gap: .45rem; }
 .hero__points svg { width: 1rem; height: 1rem; color: var(--color-signal-300); }
-.hero__coords {
-  position: absolute; right: var(--gutter); top: 50%; transform: rotate(90deg) translateX(50%); transform-origin: right top;
-  font-size: .7rem; letter-spacing: .2em; color: rgb(251 233 208 / .55); white-space: nowrap; display: none;
-}
-.hero__coords span { color: var(--color-signal-300); margin-left: 1rem; }
-@media (min-width: 64rem) { .hero__coords { display: block; } }
 .hero__route { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(4.5rem, 9vw, 7.5rem); pointer-events: none; }
 .hero__route-shadow { fill: none; stroke: rgb(251 233 208 / .12); stroke-width: 10; }
 .hero__route-line { fill: none; stroke: var(--color-signal); stroke-width: 2; stroke-dasharray: 14 12; animation: dash-run 2.6s linear infinite; vector-effect: non-scaling-stroke; }
 .hero__route-dot { fill: var(--color-cream); }
 @keyframes dash-run { to { stroke-dashoffset: -52; } }
-.hero__scroll { position: absolute; right: var(--gutter); bottom: clamp(5rem, 9vw, 7rem); width: 6.5rem; height: 6.5rem; display: none; place-items: center; color: var(--color-cream); }
-@media (min-width: 48rem) { .hero__scroll { display: grid; } }
-.hero__scroll svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
-.hero__scroll text { font-family: var(--font-mono); font-size: 9.2px; letter-spacing: .26em; text-transform: uppercase; fill: currentColor; }
-.hero__scroll-arrow { width: 1.6rem; height: 1.6rem; color: var(--color-signal-300); transition: transform .4s var(--ease-out-expo); }
-.hero__scroll::before { content: ''; position: absolute; inset: 18%; border: 1px dashed rgb(230 72 51 / .7); border-radius: 50%; }
-.hero__scroll:hover .hero__scroll-arrow { transform: translateY(4px); }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__route-line, .hero__scroll svg:first-child { animation: none; }
+  .hero__route-line { animation: none; }
   .hero__route-dot { display: none; }
 }
 
@@ -510,7 +483,6 @@ html.intro .preloader {
 @media (min-width: 48rem) { .site-footer__top { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 72rem) { .site-footer__top { grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 3rem; } }
 .site-footer__brand { display: grid; gap: 1.25rem; align-content: start; }
-.site-footer__brand .logo { height: 2.6rem; }
 .site-footer__blurb { max-width: 24rem; color: rgb(251 233 208 / .72); font-size: .95rem; }
 .site-footer__col h2 { margin-bottom: 1.1rem; color: var(--color-teal); }
 .site-footer__col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .65rem; }
@@ -526,7 +498,7 @@ html.intro .preloader {
 .socials svg { width: 1.1rem; height: 1.1rem; }
 .site-footer__wordmark {
   margin-top: clamp(3rem, 8vw, 6rem); font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(4rem, 17vw, 17rem); line-height: .78; letter-spacing: -.01em; white-space: nowrap;
+  font-size: clamp(3rem, 12vw, 13rem); line-height: .78; letter-spacing: -.01em; white-space: nowrap;
   color: transparent; -webkit-text-stroke: 1px rgb(251 233 208 / .16); user-select: none; transform: translateY(.12em);
 }
 .site-footer__bottom { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; padding: 1.5rem 0 2rem; border-top: 1px solid var(--line-dark); font-size: .85rem; color: rgb(251 233 208 / .6); background: var(--color-ink); }
@@ -765,3 +737,19 @@ select.field__input { appearance: none; background-image: linear-gradient(45deg,
 .svc-feature__summary { font-size: 1.1rem; color: rgb(14 34 41 / .8); max-width: 34rem; }
 .svc-feature__rig { width: min(100%, 22rem); color: var(--color-petrol); }
 .svc-feature__rig .rig { width: 100%; height: auto; }
+
+/* ------------------------------------------------------- Live brand logo (admin-driven) */
+.brand-logo { display: inline-flex; align-items: center; gap: .65rem; color: var(--logo-ink, var(--color-cream)); line-height: 1; }
+.brand-logo__name { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.brand-logo__img { display: block; height: 2.6rem; width: auto; max-width: 11rem; object-fit: contain; }
+/* Official logo is navy on transparent: sit it on a white badge so it reads on dark backgrounds. */
+.brand-logo--default .brand-logo__img { height: 3.1rem; max-width: none; padding: .25rem .5rem; background: #fff; border-radius: .5rem; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.site-footer__brand .brand-logo--default .brand-logo__img { height: 5rem; padding: .45rem .8rem; }
+@media (max-width: 23rem) { .brand-logo--default .brand-logo__img { height: 2.6rem; } }
+.brand-logo--custom .brand-logo__name { font-size: 1.35rem; }
+@media (max-width: 23rem) { .brand-logo__name { font-size: 1.25rem; } .brand-logo__img { max-width: 8rem; } }
+.site-header[data-tone='light']:not([data-scrolled='true']) .brand-logo { --logo-ink: var(--color-petrol); --logo-lane: var(--color-cream); --logo-sub: var(--color-rust); }
+.brand-logo--dark { --logo-ink: var(--color-petrol); --logo-lane: var(--color-cream); --logo-sub: var(--color-rust); }
+.site-footer__brand .brand-logo__name { font-size: 1.75rem; }
+.site-footer__brand .brand-logo__img { height: 3rem; max-width: 13rem; }
+.lost .brand-logo { margin-bottom: 2rem; }

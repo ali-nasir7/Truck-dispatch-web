@@ -1,14 +1,17 @@
 import 'server-only';
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
-import type { RowDataPacket } from 'mysql2/promise';
-import { execute, query, sqlDate, DbUnavailableError } from './db';
+import { DEFAULT_NAME } from './brand';
+import { readSettingsRaw, writeSettingsRaw } from './store';
 
 /**
- * Business contact settings editable from /admin and persisted in MySQL.
- * Every field is optional: empty values hide the related element on the site
- * instead of showing placeholder data.
+ * Business settings editable from /admin. Stored without a database (Vercel
+ * Blob in production). Empty optional fields hide the related element on the
+ * site instead of showing placeholder data.
  */
+
+export const SETTINGS_TAG = 'site-settings';
 
 export const SOCIAL = {
   social_facebook: { label: 'Facebook', hosts: ['facebook.com', 'fb.com'], icon: 'facebook' },
@@ -21,13 +24,16 @@ export const SOCIAL = {
 export type SocialKey = keyof typeof SOCIAL;
 
 export const DEFAULT_SETTINGS = {
-  business_email: '',
-  business_phone: '',
-  business_address: '',
+  business_name: DEFAULT_NAME,
+  logo_url: '',
+  show_name_with_logo: '1',
+  business_email: 'info@jthauling2llc.com',
+  business_phone: '(910) 227-9618',
+  business_address: '122 Live Oak Ct\nMidway Park, NC 28544',
   business_hours: '',
-  lead_email: '',
-  mc_number: '',
-  usdot_number: '',
+  lead_email: 'abdurrehmann761@gmail.com',
+  mc_number: '1333455',
+  usdot_number: '3753566',
   cta_note: '',
   footer_note: '',
   social_facebook: '',
@@ -41,34 +47,45 @@ export const DEFAULT_SETTINGS = {
 export type Settings = typeof DEFAULT_SETTINGS;
 export type SettingsKey = keyof Settings;
 
-type Row = RowDataPacket & { data: string; updated_at: Date };
+function normalise(raw: Record<string, unknown> | null): Settings {
+  const out = { ...DEFAULT_SETTINGS };
+  if (!raw) return out;
+  for (const k of Object.keys(out) as SettingsKey[]) {
+    const v = raw[k];
+    if (typeof v === 'string') out[k] = v;
+  }
+  if (!out.business_name.trim()) out.business_name = DEFAULT_NAME;
+  return out;
+}
 
-/** Cached per request. Falls back to defaults if the DB is unavailable. */
+/** Uncached read, used by the admin panel. */
+export async function getSettingsFresh(): Promise<Settings> {
+  try {
+    return normalise(await readSettingsRaw());
+  } catch (err) {
+    console.error('[settings] read failed:', (err as Error).message);
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+/**
+ * Public-site read: cached across requests and purged the moment admin saves
+ * (revalidateTag), so changes appear immediately without extra storage reads.
+ */
+const cachedRead = unstable_cache(async () => getSettingsFresh(), ['site-settings-v1'], { tags: [SETTINGS_TAG] });
+
 export const getSettings = cache(async (): Promise<Settings> => {
   try {
-    const rows = await query<Row>('SELECT data, updated_at FROM site_settings WHERE id = 1');
-    const row = rows[0];
-    if (!row) return { ...DEFAULT_SETTINGS };
-    const parsed = JSON.parse(row.data) as Partial<Settings>;
-    const out = { ...DEFAULT_SETTINGS };
-    for (const k of Object.keys(out) as SettingsKey[]) {
-      const v = parsed[k];
-      if (typeof v === 'string') out[k] = v;
-    }
-    out.updated_at = new Date(row.updated_at).toISOString();
-    return out;
-  } catch (err) {
-    if (!(err instanceof DbUnavailableError)) console.error('[settings] read failed:', (err as Error).message);
-    return { ...DEFAULT_SETTINGS };
+    return await cachedRead();
+  } catch {
+    return getSettingsFresh();
   }
 });
 
-export async function saveSettings(clean: Omit<Settings, 'updated_at'>): Promise<void> {
-  const data = JSON.stringify(clean);
-  await execute(
-    'INSERT INTO site_settings (id, data, updated_at) VALUES (1, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)',
-    [data, sqlDate()],
-  );
+export async function saveSettings(clean: Omit<Settings, 'updated_at'>): Promise<Settings> {
+  const data: Settings = { ...DEFAULT_SETTINGS, ...clean, updated_at: new Date().toISOString() };
+  await writeSettingsRaw(data);
+  return data;
 }
 
 export function socialLinks(s: Settings): { key: SocialKey; label: string; icon: string; url: string }[] {
@@ -113,7 +130,10 @@ const social = (key: SocialKey) =>
       }
     }, `${SOCIAL[key].label} must be a link to ${SOCIAL[key].hosts[0]}.`);
 
+/** Text fields submitted from the admin form (logo handled separately). */
 export const settingsSchema = z.object({
+  business_name: text(60).refine((v) => v.length >= 2, 'Business name must be at least 2 characters.'),
+  show_name_with_logo: z.string().optional().transform((v) => (v ? '1' : '')),
   business_email: optionalEmail('Business email'),
   lead_email: optionalEmail('Lead notification email'),
   business_phone: text(32).refine((v) => {

@@ -20,7 +20,21 @@ function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
 }
 
-export function SiteHeader({ phone, email, tone = 'dark' }: { phone: string; email: string; tone?: 'dark' | 'light' }) {
+export function SiteHeader({
+  phone,
+  email,
+  name,
+  logoUrl,
+  showName,
+  tone = 'dark',
+}: {
+  phone: string;
+  email: string;
+  name: string;
+  logoUrl: string;
+  showName: boolean;
+  tone?: 'dark' | 'light';
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -88,8 +102,8 @@ export function SiteHeader({ phone, email, tone = 'dark' }: { phone: string; ema
   return (
     <header className="site-header" data-tone={headerTone} data-scrolled={scrolled || open} data-hidden={hidden && !open} data-open={open}>
       <div className="site-header__bar container-x">
-        <Link className="site-header__brand" href="/" aria-label="J&T Hauling 2 LLC home">
-          <Logo />
+        <Link className="site-header__brand" href="/" aria-label={`${name} home`}>
+          <Logo name={name} logoUrl={logoUrl} showName={showName} />
         </Link>
         <nav className="site-nav" aria-label="Primary">
           <ul className="site-nav__list">

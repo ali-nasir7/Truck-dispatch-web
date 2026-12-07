@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
 import { Picture, type ImageKey } from '@/components/ui/Picture';
 import { comparison, documents, processSteps, values, type Faq } from '@/content/site';
+import { withName } from '@/lib/brand';
 import { pad2, telHref } from '@/lib/format';
 import { hoursLines, type Settings } from '@/lib/settings';
 
@@ -105,18 +106,18 @@ export function Values() {
 }
 
 /* ------------------------------------------------------------ Comparison */
-export function Comparison() {
+export function Comparison({ name }: { name: string }) {
   return (
     <div className="compare" data-reveal="">
       <table className="compare__table">
         <caption className="compare__caption">
-          <span className="label label--teal">Side by side</span>Dispatching alone vs. with J&amp;T
+          <span className="label label--teal">Side by side</span>Dispatching alone vs. with {name}
         </caption>
         <thead>
           <tr>
             <th scope="col">What changes</th>
             <th scope="col">Self-dispatching</th>
-            <th scope="col" className="compare__us">With J&amp;T dispatch</th>
+            <th scope="col" className="compare__us">With {name}</th>
           </tr>
         </thead>
         <tbody>
@@ -134,7 +135,7 @@ export function Comparison() {
 }
 
 /* ------------------------------------------------------------------- FAQ */
-export function FaqList({ items }: { items: Faq[] }) {
+export function FaqList({ items, name }: { items: Faq[]; name: string }) {
   return (
     <div className="faq-list" data-reveal-stagger="">
       {items.map((f) => (
@@ -143,18 +144,18 @@ export function FaqList({ items }: { items: Faq[] }) {
             <span>{f.q}</span>
             <span className="faq__icon" aria-hidden="true"><Icon name="plus" /></span>
           </summary>
-          <div className="faq__a"><p>{f.a}</p></div>
+          <div className="faq__a"><p>{withName(f.a, name)}</p></div>
         </details>
       ))}
     </div>
   );
 }
 
-export function faqJsonLd(items: Faq[]) {
+export function faqJsonLd(items: Faq[], name: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: withName(f.a, name) } })),
   };
 }
 

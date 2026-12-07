@@ -1,16 +1,15 @@
 import 'server-only';
 import { z } from 'zod';
 import { fitOptions, label, labels, type OptionGroup } from '@/content/fit-options';
-import { execute, sqlDate, DbUnavailableError } from './db';
 import { env } from './env';
 import { renderLead, sendMail } from './mailer';
-import { checkFormToken, clientIp, hmac, isSameOrigin, rateCount, rateHit } from './security';
+import { checkFormToken, clientIp, isSameOrigin, rateCount, rateHit } from './security';
 import { getSettings } from './settings';
 
 /**
- * Public lead pipeline (contact form + Dispatch Fit):
+ * Public lead pipeline (contact form + Dispatch Fit), no database:
  * same-origin → signed token / time trap → honeypot → rate limit →
- * validation → save to MySQL → SMTP notification.
+ * validation → SMTP email to the business inbox.
  */
 
 export type LeadKind = 'contact' | 'fit';
@@ -144,46 +143,26 @@ export async function handleLead(kind: LeadKind, input: Record<string, unknown>)
   const data = parsed.data;
 
   const ip = await clientIp();
-  try {
-    const { count, retryAfter } = await rateCount('lead', ip, RATE_WINDOW);
-    if (count >= RATE_MAX) {
-      return fail(429, `Too many submissions from your network. Please try again in ${Math.ceil(retryAfter / 60)} minute(s), or contact us directly.`);
-    }
-    await rateHit('lead', ip);
-  } catch (err) {
-    if (!(err instanceof DbUnavailableError)) console.error('[lead] rate limit check failed:', (err as Error).message);
+  const { count, retryAfter } = rateCount('lead', ip, RATE_WINDOW);
+  if (count >= RATE_MAX) {
+    return fail(429, `Too many submissions from your network. Please try again in ${Math.ceil(retryAfter / 60)} minute(s), or contact us directly.`);
   }
+  rateHit('lead', ip, RATE_WINDOW);
 
   const settings = await getSettings();
   const composed = kind === 'fit' ? composeFit(data as FitLead) : composeContact(data as ContactLead);
 
-  // 1) Persist first so a lead is never lost, even if email fails.
-  let leadId: number | null = null;
-  try {
-    const res = await execute(
-      'INSERT INTO leads (kind, name, email, phone, company, payload, delivery, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [kind, data.name, data.email, data.phone, data.company, JSON.stringify(data), 'pending', hmac(ip), sqlDate()],
-    );
-    leadId = res.insertId;
-  } catch (err) {
-    console.error('[lead] could not save lead:', (err as Error).message);
-  }
-
-  // 2) Email notification.
   const heading = kind === 'fit' ? 'Dispatch Fit profile' : 'New website inquiry';
   const intro = kind === 'fit' ? 'A carrier completed the Dispatch Fit questionnaire on the website.' : 'A carrier sent a message through the contact form.';
-  const { html, text } = renderLead(heading, intro, composed.rows, env.siteUrl);
+  const { html, text } = renderLead(settings.business_name, heading, intro, composed.rows, env.siteUrl);
   const mail = await sendMail({
     subject: composed.subject,
     html,
     text,
     replyTo: { email: data.email, name: data.name },
     recipientOverride: settings.lead_email,
+    fromName: env.smtp().fromName || `${settings.business_name} Website`,
   });
-
-  if (leadId !== null) {
-    await execute('UPDATE leads SET delivery = ? WHERE id = ?', [mail.ok ? 'sent' : mail.error, leadId]).catch(() => undefined);
-  }
 
   const direct = [settings.business_phone && `call ${settings.business_phone}`, settings.business_email && `email ${settings.business_email}`]
     .filter(Boolean)
@@ -200,13 +179,9 @@ export async function handleLead(kind: LeadKind, input: Record<string, unknown>)
           : 'Thanks, your message has been sent. We will get back to you soon.',
     };
   }
-  if (leadId !== null) {
-    // Saved in our system, but the email notification did not go out. Say exactly that.
-    return {
-      ok: true,
-      status: 202,
-      message: `We received your ${kind === 'fit' ? 'profile' : 'message'} and saved it for our team. Our email notification is delayed, so a reply may take a little longer.${directSentence}`,
-    };
+  // Nothing is stored without email, so be explicit that it was not sent.
+  if (mail.error === 'not_configured') {
+    return fail(503, `Our online form isn’t accepting messages right now, so your ${kind === 'fit' ? 'profile' : 'message'} was not sent.${directSentence || ' Please try again later.'}`);
   }
-  return fail(503, `We could not submit your ${kind === 'fit' ? 'profile' : 'message'} right now, so nothing was sent.${directSentence || ' Please try again shortly.'}`);
+  return fail(503, `We couldn’t send your ${kind === 'fit' ? 'profile' : 'message'} because our email service didn’t respond, so nothing was sent.${directSentence || ' Please try again shortly.'}`);
 }

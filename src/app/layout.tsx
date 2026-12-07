@@ -1,20 +1,25 @@
 import type { Metadata, Viewport } from 'next';
 import { body, display, mono, serif } from './fonts';
-import { SITE_NAME, SITE_URL } from '@/lib/seo/site';
+import { SITE_URL } from '@/lib/seo/site';
+import { withName } from '@/lib/brand';
+import { getSettings } from '@/lib/settings';
 import './globals.css';
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { business_name: name } = await getSettings();
+  return {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} | Truck Dispatch for Owner-Operators & Fleets`, template: `%s | ${SITE_NAME}` },
-  description: 'Reliable truck dispatch built around your business. J&T Hauling 2 LLC helps owner-operators and fleets find freight, negotiate rates and handle the back office.',
-  applicationName: SITE_NAME,
+  title: { default: `${name} | Truck Dispatch for Owner-Operators & Fleets`, template: `%s | ${name}` },
+  description: withName('Reliable truck dispatch built around your business. {{name}} helps owner-operators and fleets find freight, negotiate rates and handle the back office.', name),
+  applicationName: name,
   icons: {
-    icon: [{ url: '/favicon.ico', sizes: '32x32' }, { url: '/favicon.svg', type: 'image/svg+xml' }],
+    icon: [{ url: '/favicon.ico', sizes: '16x16 32x32 48x48' }, { url: '/assets/brand/icon-192.png', type: 'image/png', sizes: '192x192' }],
     apple: '/apple-touch-icon.png',
   },
   manifest: '/site.webmanifest',
   formatDetection: { telephone: false, email: false, address: false },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#10262E',

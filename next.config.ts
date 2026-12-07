@@ -8,7 +8,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // Admin-uploaded logos are served from Vercel Blob.
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
   `connect-src 'self'${isProd ? '' : ' ws:'}`,
   "form-action 'self'",
@@ -29,9 +30,6 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Hostinger forces `output: "standalone"` at deploy time; setting it here
-  // keeps local production builds identical to what runs in production.
-  output: 'standalone',
   poweredByHeader: false,
   // Linting runs separately (npm run lint) so production builds never depend on dev tooling.
   eslint: { ignoreDuringBuilds: true },
@@ -39,7 +37,9 @@ const nextConfig: NextConfig = {
   // Photography is pre-optimised into AVIF/WebP variants by tools/images.mjs,
   // so no runtime image processing is needed on shared hosting.
   images: { unoptimized: true },
-  serverExternalPackages: ['mysql2', 'nodemailer', 'bcryptjs'],
+  serverExternalPackages: ['nodemailer', 'bcryptjs'],
+  // Logo uploads go through a server action (logos are limited to 1.5 MB).
+  experimental: { serverActions: { bodySizeLimit: '2mb' } },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

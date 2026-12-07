@@ -11,3 +11,7 @@ next-env.d.ts
 *.tsbuildinfo
 deploy/
 .env
+
+# Local settings/uploads used in development (production uses Vercel Blob)
+.data/
+.vercel
